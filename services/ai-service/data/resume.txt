@@ -108,11 +108,11 @@ Microcontroller Blackjack Game - Embedded Systems (2025)
   Cortex-M) in C/C++, mapping I2C,
   SPI, and GPIO peripherals for display, controls, and game-state logic.
 
-Superscalar RISC Pipelined Processor - Multi-Processor Design (2025)
-- Designed and implemented a superscalar RISC pipelined processor in
-  SystemVerilog, building all five pipeline stages with data forwarding
-  for hazard resolution, multi-issue superscalar execution, and a cache
-  system for instruction and data memory.
+RISC-V Pipelined Processor - Multi-Processor Design (2025)
+- Built a single-issue, five-stage RV32I pipeline in Verilog with a team
+  of three: a forwarding unit for data hazards, stall logic, and
+  separate instruction and data caches. Diego built the pipeline
+  registers, the stall logic and the core integration.
 
 Self-Balancing Segway ASIC - Digital System Design & Synthesis (2025)
 - Designed a complete RTL-to-gates self-balancing Segway controller in
@@ -124,7 +124,7 @@ Self-Balancing Segway ASIC - Digital System Design & Synthesis (2025)
   ModelSim testbenches covering balance response, steering, and
   overcurrent safety cutoff.
 
-LEGO Marketplace App - Mobile Systems (2025)
+BrickedUp: LEGO collector Android app (Kotlin, Jetpack Compose, Firebase) - Mobile Systems (2025)
 - Built a native Android app in Kotlin with MVVM architecture, barcode
   scanning, location services, Firebase authentication, and real-time
   database access.

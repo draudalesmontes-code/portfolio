@@ -5,10 +5,8 @@ github.com/draudalesmontes-code
 
 Detailed descriptions based on the actual contents of the public
 repositories (READMEs, file structure, and language breakdowns). Each
-entry includes: what it is, the architecture, the technical stack, the
-interesting engineering decisions, what I learned, and talking points for
-interviews. Where my resume and a repository differ, I note it so the two
-can be reconciled before anyone reviews the code.
+entry covers what it is, the architecture, the technical stack, the
+interesting engineering decisions, and what I learned.
 
 
 ################################################################
@@ -72,21 +70,6 @@ the right context, not in the call to the LLM. That lesson shapes how I
 think about applied AI generally: the infrastructure around the model is
 where the real work is.
 
-INTERVIEW TALKING POINTS
-- Explain HyDE and why it beats naive query embedding (recall).
-- Explain the dynamic score-gap cutoff vs. fixed top-k (precision /
-  context quality).
-- Walk the request path: question -> HyDE answer -> embed -> FAISS search
-  -> gap filter -> context -> Claude -> response.
-
-NOTE TO SELF (IMPORTANT)
-The repo README documents a Flutter frontend and SQLite/Firebase storage.
-The resume says FastAPI + PostgreSQL with 45 automated tests. If the
-PostgreSQL migration and test suite are the current state, update the
-README so the repo matches the resume. If an interviewer opens the repo
-and sees Flutter/SQLite, your spoken story must still line up. Decide on
-one canonical description and make resume + README agree.
-
 
 ################################################################
 2. Boggle Buddies - Real-Time Multiplayer Word Game
@@ -141,23 +124,9 @@ production-style Kubernetes deployment with proper secrets management.
 When a role asks for "build Java services on Kubernetes with REST APIs and
 a persistence layer," this project is almost a one-to-one match.
 
-INTERVIEW TALKING POINTS
-- The controller-service-repository layering and why it keeps the backend
-  clean and testable.
-- How real-time sync works over WebSockets (game state broadcast).
-- The unique-vs-shared word scoring logic.
-- The deployment story: EKS, External Secrets Operator, Secrets Manager,
-  KMS, HTTPS, this is strong infra material if you can speak to it.
-
-NOTE TO SELF
-Confirm the EKS/Helm/Secrets-Manager deployment artifacts live in the
-repo (manifests, Helm charts, or docs). The application README focuses on
-gameplay; if an interviewer wants to see the deployment, know exactly
-which files to point to.
-
 
 ################################################################
-3. Diego's Portfolio Platform (in progress, NOT yet on resume)
+3. Diego's Portfolio Platform
    Language: TypeScript | repo: portfolio
 ################################################################
 
@@ -204,18 +173,6 @@ WHY THIS PROJECT MATTERS
   coherent system.
 - It demonstrates that I learn by building something real and ambitious,
   not by following tutorials.
-
-INTERVIEW TALKING POINTS
-- The "portfolio as a distributed system" concept.
-- Reusing the BluHorizon RAG pipeline with pgvector for the AMA bot.
-- The Bring-Your-Own-Key design decision (lets technical visitors use
-  their own model while keeping retrieval server-side).
-- Designing with architecture/sprint docs before coding.
-
-RECOMMENDATION
-Add this to your resume. It shows TypeScript, distributed-systems
-thinking, Postgres/pgvector, and applied AI in a single flagship project,
-and it directly addresses your TypeScript and full-stack story.
 
 
 ################################################################
@@ -269,36 +226,32 @@ WHY THIS PROJECT MATTERS
 This is my strongest systems-and-performance project: real GPU
 programming, real CPU parallelism, careful reasoning about data
 dependencies, and measured results on cluster hardware. For any
-systems/performance/infra role, this is the project to lead with, and it
+systems/performance/infra role, this is the most relevant project, and it
 also pairs with the NVIDIA CUDA certificate from GTC.
-
-INTERVIEW TALKING POINTS
-- Why the hash table + previous-pixel state make naive parallelism
-  incorrect, and how segmentation addresses it.
-- The difference between the OpenMP and CUDA approaches.
-- How you benchmarked fairly (baseline -> variants) on SLURM.
 
 
 ################################################################
-5. RISC-V Superscalar Pipelined Processor
+5. RISC-V Pipelined Processor (RV32I)
    Language: Verilog/SystemVerilog | repo: processor_RISCV_321
 ################################################################
 
 WHAT IT IS
-A superscalar RISC-V pipelined processor implemented in hardware
-description language. This is digital design at the register-transfer
-level: I defined the actual logic of a CPU, not software running on one.
+A pipelined RISC-V processor implemented in a hardware description
+language, built by a team of three: Payton Smith, Mitch Pratt and me.
+This is digital design at the register-transfer level: we defined the
+actual logic of a CPU, not software running on one.
 
-WHAT I BUILT (per resume + repo composition)
-  - All five classic pipeline stages (fetch, decode, execute, memory,
-    writeback)
-  - Data forwarding to resolve pipeline hazards (so dependent
-    instructions do not stall unnecessarily)
-  - Multi-issue SUPERSCALAR execution: issuing more than one instruction
-    per cycle, which is substantially more complex than a single-issue
-    pipeline (you must handle structural and data hazards across parallel
-    issue slots)
-  - A cache system for both instruction and data memory
+WHAT IT DOES
+  - A single-issue, five-stage pipeline (fetch, decode, execute, memory,
+    writeback) running the RV32I base integer instruction set
+  - A forwarding unit that resolves data hazards, so dependent
+    instructions do not stall unnecessarily
+  - Stall logic that holds the pipeline when forwarding is not enough
+  - Separate instruction and data caches
+
+MY PART
+I built the pipeline registers, the stall logic and the integration of
+the core. Mitch Pratt mainly built the caches.
 
 The repo also contains a large amount of Assembly (~52k), which are the
 test programs exercising the processor, and Makefile-driven simulation.
@@ -307,18 +260,11 @@ LANGUAGE BREAKDOWN IN REPO
   Verilog ~198k, Assembly ~52k, SystemVerilog ~14k, Makefile.
 
 WHY THIS PROJECT MATTERS
-Superscalar execution is genuinely advanced for a student processor, most
-course processors are single-issue. Building multi-issue with forwarding
-and caches shows real depth in computer architecture and digital design.
-Together with the Segway ASIC, this is the foundation of my Computer
-Engineering identity: the lowest level of the stack, where you design the
-hardware itself.
-
-INTERVIEW TALKING POINTS
-- Why superscalar issue is hard (hazards across parallel issue slots).
-- How data forwarding avoids stalls.
-- The instruction/data cache design.
-- Writing Assembly test programs to validate the pipeline.
+A working pipeline has to keep every instruction's result correct while
+several instructions are in flight: forward values where it can, stall
+where it must. Together with the Segway ASIC, this is the foundation of
+my Computer Engineering identity: the lowest level of the stack, where
+you design the hardware itself.
 
 
 ################################################################
@@ -363,13 +309,6 @@ real-time-control aspects are directly relevant to robotics and embedded
 systems. It proves you can go from a control problem all the way to
 silicon-ready logic.
 
-INTERVIEW TALKING POINTS
-- The PID balance loop and reading the IMU over SPI.
-- Differential PWM for combined drive + steering.
-- The overcurrent safety FSM.
-- Taking it through Synopsys DC synthesis at 333 MHz on SAED32, and what
-  hitting a timing target means.
-
 
 ################################################################
 7. BrickedUp - LEGO Collector Android App
@@ -413,16 +352,6 @@ It shows mobile development plus real-world API integration across
 mismatched protocols, plus device features. It is a good demonstration of
 making messy, heterogeneous external systems work together cleanly.
 
-INTERVIEW TALKING POINTS
-- Handling three auth/transport styles (OAuth1, SOAP, REST) in one app.
-- Camera-based QR scanning and GPS location features.
-- Firebase for auth + real-time persistence, SQLite for local catalog.
-
-NOTE TO SELF
-The repo uses Jetpack Compose; the resume says "MVVM architecture." These
-are compatible (MVVM is a pattern; Compose is the UI toolkit), but align
-the wording so the description matches the code.
-
 
 ################################################################
 8. Calorie Cart - Calorie-Aware Grocery Shopping App
@@ -464,12 +393,6 @@ TypeScript skills from beginner toward intermediate. It is a clean,
 self-contained React app, which makes it a good, low-risk vehicle for the
 conversion. It is honest evidence of the TypeScript work in progress.
 
-INTERVIEW TALKING POINTS
-- Component organization (structural shell vs page components).
-- The running-calorie-total state logic across cart/checkout.
-- Your TypeScript migration: what you have converted, what you learned
-  about types/interfaces in the process.
-
 
 ################################################################
 9. AI-LAB
@@ -479,24 +402,9 @@ INTERVIEW TALKING POINTS
 WHAT IT IS
 A Python repository where I experiment with AI and machine learning.
 
-HONEST NOTE
-I was not able to retrieve this repo's README at the time of writing
-(GitHub rate limiting), so I am keeping this description conservative and
-accurate: it is a Python-based AI/ML practice and experimentation
-repository. Before using it in any application or interview, fill in the
-specifics, what models, datasets, techniques, or experiments it actually
-contains, so the description matches the code exactly. Do not describe it
-beyond what is genuinely in the repo.
-
-SUGGESTED THINGS TO DOCUMENT (once you confirm them)
-  - What ML/AI techniques or models you implemented or explored
-  - Any datasets used
-  - Libraries (PyTorch? scikit-learn? others?)
-  - What you learned or were testing
-
 
 ################################################################
-SUMMARY BY DOMAIN (for matching to roles)
+SUMMARY BY DOMAIN
 ################################################################
   Applied AI / RAG / LLMs ... BluHorizon, AI-LAB, Portfolio AMA bot
   Backend / full-stack ....... Boggle, Portfolio, Calorie Cart
@@ -506,11 +414,3 @@ SUMMARY BY DOMAIN (for matching to roles)
 
 Languages demonstrated across repos: Python, Java, C++, CUDA,
 SystemVerilog/Verilog, Kotlin, JavaScript, TypeScript, Assembly, Dart.
-
-Which project to lead with, by role type:
-  AI / ML / data ............. BluHorizon, then Portfolio (RAG + pgvector)
-  Backend .................... Boggle (Spring Boot/K8s), then Portfolio
-  Systems / performance ...... QOI codec
-  Embedded / hardware ........ Segway (real-time control), RISC-V (arch)
-  Full-stack ................. Boggle + Portfolio
-  Mobile ..................... BrickedUp

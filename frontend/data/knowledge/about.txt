@@ -71,9 +71,9 @@ of my job search, I am:
   (TypeScript, Spring Boot, Python, PostgreSQL with pgvector, Docker,
   Kubernetes), with a RAG chatbot and AI mini-games built in. I learn by
   building something real, not by following tutorials.
-- Practicing with Unreal Engine 5, including a 3D platformer project
-  called Paper World that I am developing, which connects back to where I
-  started: making games.
+- Practicing with Unreal Engine 5, including a first-person shooter
+  called Fortuna that I am developing (repo: CardGame), which connects
+  back to where I started: making games.
 - Strengthening my TypeScript skills (currently beginner-to-intermediate)
   by converting one of my React projects over to it.
 
