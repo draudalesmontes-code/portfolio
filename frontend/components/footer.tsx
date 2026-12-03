@@ -18,7 +18,7 @@ export default function Footer() {
           </a>
 
           <a
-            href="https://www.linkedin.com/in/diego-raudales-87bb432b3/"
+            href="https://linkedin.com/in/diego-raudales"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"

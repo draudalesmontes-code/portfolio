@@ -10,14 +10,14 @@ class GroqGenerator(BaseGenerator):
 
     def generate(self, messages: list[dict]) -> str:
         response = self._client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model=settings.groq_model,
             messages=messages,
         )
         return response.choices[0].message.content
 
     def stream(self, messages: list[dict]):
         stream = self._client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model=settings.groq_model,
             messages=messages,
             stream=True,
         )

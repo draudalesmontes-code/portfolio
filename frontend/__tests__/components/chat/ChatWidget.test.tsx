@@ -3,14 +3,21 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import ChatWidget from "@/components/chat/ChatWidget";
 
-function streamedResponse(text: string, sessionId: string | null = null): Response {
+function streamedResponse(
+  text: string,
+  sessionId: string | null = null,
+  citations: string | null = null,
+): Response {
   const chunks = [new TextEncoder().encode(text)];
+  const headers: Record<string, string | null> = {
+    "x-session-id": sessionId,
+    "x-citations": citations,
+  };
 
   return {
     ok: true,
     headers: {
-      get: (name: string) =>
-        name.toLowerCase() === "x-session-id" ? sessionId : null,
+      get: (name: string) => headers[name.toLowerCase()] ?? null,
     },
     body: {
       getReader: () => ({
@@ -75,6 +82,7 @@ describe("ChatWidget", () => {
       body: JSON.stringify({
         message: "Hello",
         provider: "groq",
+        history: [],
       }),
     });
   });
@@ -127,7 +135,40 @@ describe("ChatWidget", () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({
       message: "Second",
       session_id: "session-123",
+      history: [
+        { role: "user", content: "First" },
+        { role: "assistant", content: "First reply" },
+      ],
     });
+  });
+
+  test("shows one source chip per cited file", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        streamedResponse(
+          "He works at Fever.",
+          null,
+          JSON.stringify([
+            { source: "resume.txt", chunk_text: "a", score: 0 },
+            { source: "resume.txt", chunk_text: "b", score: 2.1 },
+            { source: "projects.txt", chunk_text: "c", score: 1.4 },
+          ]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    render(<ChatWidget onClose={vi.fn()} />);
+
+    await user.type(
+      screen.getByPlaceholderText("Ask something about Diego..."),
+      "Where does he work?",
+    );
+    await user.click(getSubmitButton());
+
+    expect(await screen.findByText("He works at Fever.")).toBeInTheDocument();
+    expect(screen.getAllByText("resume.txt")).toHaveLength(1);
+    expect(screen.getByText("projects.txt")).toBeInTheDocument();
   });
 
   test("renders the API error when the chat request is rejected", async () => {

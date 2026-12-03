@@ -1,7 +1,8 @@
 "use client";
 
-export type Connect4Piece = "RED" | "YELLOW";
-export type Connect4Cell = Connect4Piece | null;
+import { COLUMNS, type Connect4Cell } from "@/lib/connect4";
+
+export type { Connect4Cell, Connect4Piece } from "@/lib/connect4";
 
 type Connect4BoardProps = {
   board: Connect4Cell[][];
@@ -10,7 +11,6 @@ type Connect4BoardProps = {
   onMove: (column: number) => void;
 };
 
-const COLUMNS = 7;
 
 export default function Connect4Board({
   board,

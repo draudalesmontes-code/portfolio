@@ -18,6 +18,7 @@ Quick record of choices made while planning, so we don't re-litigate them later.
 | 12 | **Runnable in-page demos = outreach/stretch goal** (not MVP) | "Try the tech inside the project page" (e.g. RAG Lab widget) is a later showcase, deferred per Diego | ✅ |
 | 13 | **Build tool for core-api = Gradle (Kotlin DSL, `build.gradle.kts`)** | Diego's choice; type-safe build script, best IDE support; app code stays 100% Java | ✅ |
 | 14 | **Spring Boot 3.5.15** (latest 3.x), not 4.x | No removed APIs (removals land in 4.x); maximal tutorial coverage; within reliable knowledge — per Diego "no deprecated functions" | ✅ |
+| 15 | **Live site = Next.js only**; the multi-service stack stays for local/k8s/AWS (Dec 2026) | The free backend hosting ended and Groq retired `llama-3.1-8b-instant` from its free tier. The knowledge base is ~5k words, so BM25 in memory replaces pgvector and the browser holds chat history (no Redis). Games moved to TypeScript (no tracking), login was removed, and the contact form became contact details + CV downloads. Cost: $0 | ✅ |
 
 ## Open questions to resolve later
 - Project content source: **MDX files vs DB table** (plan: start MDX, migrate to DB only if needed).

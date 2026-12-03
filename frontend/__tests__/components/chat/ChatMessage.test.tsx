@@ -15,10 +15,10 @@ describe("ChatMessage", () => {
   test("renders assistant messages with the assistant bubble style", () => {
     render(<ChatMessage message={{ role: "assistant", content: "Hi!" }} />);
 
-    expect(screen.getByText("Hi!")).toHaveClass("bg-background", "border");
-    expect(screen.getByText("Hi!").parentElement?.parentElement).toHaveClass(
-      "justify-start",
-    );
+    // Assistant text is rendered as markdown, so it sits in a <p> inside the bubble.
+    const bubble = screen.getByText("Hi!").parentElement;
+    expect(bubble).toHaveClass("bg-background", "border");
+    expect(bubble?.parentElement?.parentElement).toHaveClass("justify-start");
   });
 
   test("renders citation sources when supplied", () => {

@@ -29,9 +29,8 @@ export type GameStatus =
   | "COMPUTER_WON"
   | "DRAW";
 
+// Games run entirely in the browser: nothing is sent to a server or tracked.
 export type GameState<TBoard, TPiece extends string> = {
-  sessionId: string;
-  gameType: "TIC_TAC_TOE" | "CONNECT_FOUR";
   difficulty: Difficulty;
   status: GameStatus;
   board: TBoard;
@@ -40,6 +39,12 @@ export type GameState<TBoard, TPiece extends string> = {
   winner: TPiece | null;
   computerMove: number | null;
 };
+
+/** Returns a number in [0, 1). Injectable so tests can make the AI deterministic. */
+export type RandomSource = () => number;
+
+// A short pause before the computer replies, so its move reads as a turn.
+export const COMPUTER_MOVE_DELAY_MS = 350;
 
 export function isDifficulty(
   value: unknown,
@@ -52,20 +57,6 @@ export function isDifficulty(
   );
 }
 
-type ApiErrorResponse = {
-  message?: unknown;
-};
-
-export async function readApiErrorMessage(
-  response: Response,
-  fallback: string,
-): Promise<string> {
-  try {
-    const error = (await response.json()) as ApiErrorResponse;
-    return typeof error.message === "string"
-      ? error.message
-      : fallback;
-  } catch {
-    return fallback;
-  }
+export function pickRandom<T>(items: readonly T[], random: RandomSource): T {
+  return items[Math.floor(random() * items.length)];
 }

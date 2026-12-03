@@ -1,20 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
+import type { Difficulty } from "@/lib/games";
 import {
-  readApiErrorMessage,
-  type Difficulty,
-  type GameState,
-} from "@/lib/games";
+  emptyBoard,
+  playComputerMove,
+  playHumanMove,
+  startGame as createGame,
+  type TicTacToeGameState,
+  type TicTacToeSymbol,
+} from "@/lib/tictactoe";
+import { useLocalGame } from "@/hooks/useLocalGame";
 
-export type TicTacToeSymbol = "X" | "O";
-export type TicTacToeCell = TicTacToeSymbol | null;
-
-type TicTacToeGameState = GameState<
-  TicTacToeCell[],
-  TicTacToeSymbol
->;
+export type { TicTacToeCell, TicTacToeSymbol } from "@/lib/tictactoe";
 
 type TicTacToeGameProps = {
   difficulty: Difficulty;
@@ -22,18 +20,17 @@ type TicTacToeGameProps = {
   onBack?: () => void;
 };
 
-const EMPTY_BOARD: TicTacToeCell[] =
-  Array<TicTacToeCell>(9).fill(null);
+const EMPTY_BOARD = emptyBoard();
 
 function gameMessage(
   game: TicTacToeGameState | null,
-  isLoading: boolean,
+  isThinking: boolean,
 ): string {
-  if (isLoading) {
-    return game ? "Computer is thinking…" : "Starting game…";
-  }
   if (!game) {
     return "Choose your symbol, then start the game.";
+  }
+  if (isThinking) {
+    return "Computer is thinking…";
   }
   if (game.status === "HUMAN_WON") {
     return `You won as ${game.humanPiece}!`;
@@ -54,10 +51,8 @@ export default function TicTacToeGame({
 }: TicTacToeGameProps) {
   const [humanSymbol, setHumanSymbol] =
     useState<TicTacToeSymbol>("X");
-  const [game, setGame] =
-    useState<TicTacToeGameState | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { game, isThinking, begin, play, reset } =
+    useLocalGame<TicTacToeGameState>((state) => playComputerMove(state));
 
   const board = game?.board ?? EMPTY_BOARD;
   const gameIsFinished =
@@ -66,96 +61,24 @@ export default function TicTacToeGame({
   const mutedColor = compact ? "text-cyan-300" : "text-[#6a4a4f]";
   const promptColor = compact ? "text-[#f4f1e9]" : "text-[#161514]";
 
-  async function startGame() {
-    if (isLoading) {
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(
-        "/api/games/tictactoe/sessions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            difficulty,
-            humanSymbol,
-          }),
-        },
-      );
-
-      if (!response.ok) {
-        setError(
-          await readApiErrorMessage(
-            response,
-            "Unable to start Tic-Tac-Toe.",
-          ),
-        );
-        return;
-      }
-
-      setGame((await response.json()) as TicTacToeGameState);
-    } catch {
-      setError("Unable to reach the game server. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+  function startGame() {
+    begin(createGame(difficulty, humanSymbol));
   }
 
-  async function makeMove(index: number) {
+  function makeMove(index: number) {
     if (
       !game ||
-      isLoading ||
+      isThinking ||
       game.status !== "IN_PROGRESS" ||
       board[index] !== null
     ) {
       return;
     }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(
-        `/api/games/tictactoe/sessions/${game.sessionId}/moves`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ move: index }),
-        },
-      );
-
-      if (!response.ok) {
-        setError(
-          await readApiErrorMessage(
-            response,
-            "Unable to play that move.",
-          ),
-        );
-        return;
-      }
-
-      setGame((await response.json()) as TicTacToeGameState);
-    } catch {
-      setError("Unable to reach the game server. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    play(playHumanMove(game, index));
   }
 
   function changeSettings() {
-    if (isLoading) {
-      return;
-    }
-    setGame(null);
-    setError(null);
+    reset();
   }
 
   return (
@@ -207,11 +130,11 @@ export default function TicTacToeGame({
           </div>
           <button
             type="button"
-            disabled={isLoading}
+            disabled={isThinking}
             onClick={startGame}
             className="rounded-full border-4 border-[#161514] bg-[#5ad469] px-5 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLoading ? "Starting…" : "Start game"}
+            Start game
           </button>
         </div>
       )}
@@ -220,17 +143,9 @@ export default function TicTacToeGame({
         aria-live="polite"
         className={`min-h-5 max-w-sm text-center font-arcade text-[9px] leading-5 ${mutedColor}`}
       >
-        {gameMessage(game, isLoading)}
+        {gameMessage(game, isThinking)}
       </p>
 
-      {error && (
-        <p
-          role="alert"
-          className="max-w-sm rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
 
       <div
         className={`grid w-full grid-cols-3 gap-1 bg-[#161514] p-1 shadow-[6px_6px_0_0_#161514] ${
@@ -244,7 +159,7 @@ export default function TicTacToeGame({
             type="button"
             disabled={
               !game ||
-              isLoading ||
+              isThinking ||
               gameIsFinished ||
               symbol !== null
             }
@@ -276,7 +191,7 @@ export default function TicTacToeGame({
           <>
             <button
               type="button"
-              disabled={isLoading}
+              disabled={isThinking}
               onClick={startGame}
               className="rounded-full border-4 border-[#161514] bg-[#ffd23f] px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -284,7 +199,7 @@ export default function TicTacToeGame({
             </button>
             <button
               type="button"
-              disabled={isLoading}
+              disabled={isThinking}
               onClick={changeSettings}
               className="rounded-full border-4 border-[#161514] bg-white px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -295,7 +210,7 @@ export default function TicTacToeGame({
         {onBack && (
           <button
             type="button"
-            disabled={isLoading}
+            disabled={isThinking}
             onClick={onBack}
             className="rounded-full border-4 border-[#161514] bg-cyan-300 px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
           >

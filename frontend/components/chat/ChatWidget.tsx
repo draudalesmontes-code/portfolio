@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { Bot, Send, X, Settings } from "lucide-react";
-import { Message } from "./types";
+import { Citation, Message } from "./types";
 import ChatMessage from "./ChatMessage";
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -12,12 +12,28 @@ interface ChatWidgetProps {
 }
 
 const PROVIDERS = [
-    { value: "groq",   label: "Groq (default)",  model: "Llama 3.1 8B Instant" },
+    { value: "groq",   label: "Groq (default)",  model: "GPT-OSS 20B via Groq" },
     { value: "openai", label: "OpenAI",           model: "GPT-4o Mini" },
     { value: "claude", label: "Claude",           model: "Claude Opus 4" },
 ]
 
 const BYOK_ENABLED = process.env.NEXT_PUBLIC_AI_BYOK_ENABLED === "true";
+
+// Recent turns sent with each question; the server keeps no chat state.
+const HISTORY_LIMIT = 6;
+const MAX_MESSAGE_CHARS = 1000;
+
+function parseCitations(header: string | null): Citation[] | undefined {
+    if (!header) return undefined
+    try {
+        const parsed = JSON.parse(header) as Citation[]
+        if (!Array.isArray(parsed)) return undefined
+        // one chip per source file
+        return parsed.filter((c, i) => parsed.findIndex(o => o.source === c.source) === i)
+    } catch {
+        return undefined
+    }
+}
 
 export default function ChatWidget({ onClose }: ChatWidgetProps) {
     const [messages, setMessages]      = useState<Message[]>([])
@@ -32,6 +48,11 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
         e.preventDefault()
         const message = input.trim()
         if (!message || isStreaming) return
+
+        const history = messages
+            .filter(m => m.content.trim().length > 0 && !m.content.startsWith("Error: "))
+            .slice(-HISTORY_LIMIT)
+            .map(({ role, content }) => ({ role, content }))
 
         // flushSync forces user message to paint before anything else
         flushSync(() => {
@@ -61,6 +82,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
                     session_id: sessionId ?? undefined,
                     provider: shouldUseByok ? provider : "groq",
                     api_key: shouldUseByok ? trimmedApiKey : undefined,
+                    history,
                 }),
             })
 
@@ -77,13 +99,23 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
             const newSessionId = res.headers.get("x-session-id")
             if (newSessionId) setSessionId(newSessionId)
 
+            const citations = parseCitations(res.headers.get("x-citations"))
+            if (citations) {
+                setMessages(prev => {
+                    const updated = [...prev]
+                    updated[updated.length - 1] = { ...updated[updated.length - 1], citations }
+                    return updated
+                })
+            }
+
             const reader = res.body!.getReader()
             const decoder = new TextDecoder()
 
             while (true) {
                 const { done, value } = await reader.read()
                 if (done) break
-                const token = decoder.decode(value)
+                // stream: true keeps multi-byte characters (é, ñ, emoji) intact across chunks
+                const token = decoder.decode(value, { stream: true })
                 setMessages(prev => {
                     const updated = [...prev]
                     updated[updated.length - 1] = {
@@ -167,6 +199,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
                         value={input}
                         onChange={e => setInput(e.target.value)}
                         placeholder="Ask something about Diego..."
+                        maxLength={MAX_MESSAGE_CHARS}
                         className="flex-1"
                     />
                     <Button type="submit" size="icon" disabled={isStreaming}>

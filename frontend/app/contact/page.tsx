@@ -1,7 +1,13 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import {
+  BadgeCheck,
+  Download,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import {
   Card,
   CardContent,
@@ -9,86 +15,62 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { apiFetch } from "@/lib/api";
 
-type ContactFormData = {
-  firstName: string;
-  lastName: string;
-  contactEmail: string;
-  message: string;
+export const metadata: Metadata = {
+  title: "Contact | Diego Raudales",
+  description: "How to reach Diego Raudales, plus his CV in English and Spanish.",
 };
 
-type ContactRequest = {
-  authorName: string;
-  contactEmail: string;
-  message: string;
+// Kept in sync with the CVs in public/cv.
+const CONTACT = {
+  email: "draudalesmontes@gmail.com",
+  phoneDisplay: "+34 610 587 386",
+  phoneHref: "tel:+34610587386",
+  location: "Madrid, Spain",
+  linkedin: "https://linkedin.com/in/diego-raudales",
+  github: "https://github.com/draudalesmontes-code",
+  workAuthorization:
+    "Spanish citizen with the right to work anywhere in the EU. No sponsorship required.",
 };
 
-type ApiErrorResponse = {
-  timestamp: string;
-  status: number;
-  message: string;
-  path: string;
-  fields: Partial<Record<keyof ContactRequest, string>>;
+const CVS = [
+  {
+    href: "/cv/Diego_Raudales_CV_EN.pdf",
+    label: "CV (English)",
+  },
+  {
+    href: "/cv/Diego_Raudales_CV_ES.pdf",
+    label: "CV (Español)",
+  },
+];
+
+type ContactRowProps = {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
 };
 
-type Submission = "idle" | "submitting" | "success" | "error";
+function ContactRow({ icon, label, children }: ContactRowProps) {
+  return (
+    <li className="flex items-start gap-4 rounded-2xl bg-white/60 px-4 py-3 ring-1 ring-white/60">
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-fuchsia-500 to-violet-500 text-white">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {label}
+        </p>
+        <div className="break-words text-sm font-medium text-foreground/90">
+          {children}
+        </div>
+      </div>
+    </li>
+  );
+}
 
-const INITIAL_CONTACT_FORM: ContactFormData = {
-  firstName: "",
-  lastName: "",
-  contactEmail: "",
-  message: "",
-};
+const linkClass = "underline-offset-4 hover:underline";
 
 export default function ContactPage() {
-  const [form, setForm] = useState<ContactFormData>(INITIAL_CONTACT_FORM);
-  const [status, setStatus] = useState<Submission>("idle");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] =
-    useState<ApiErrorResponse["fields"]>({});
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const payload: ContactRequest = {
-      authorName: `${form.firstName} ${form.lastName}`.trim(),
-      contactEmail: form.contactEmail.trim(),
-      message: form.message.trim(),
-    };
-
-    setStatus("submitting");
-    setErrorMessage(null);
-    setFieldErrors({});
-
-    try {
-      const response = await apiFetch("/api/feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const error: ApiErrorResponse = await response.json();
-        setStatus("error");
-        setErrorMessage(error.message);
-        setFieldErrors(error.fields ?? {});
-        return;
-      }
-
-      setStatus("success");
-      setForm(INITIAL_CONTACT_FORM);
-    } catch {
-      setStatus("error");
-      setErrorMessage("Unable to send your message. Please try again.");
-    }
-  }
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#e7e1d8] px-6 py-20">
       {/* organic animated background blobs */}
@@ -101,153 +83,85 @@ export default function ContactPage() {
       <div className="relative z-10 flex w-full max-w-lg flex-col items-center gap-8">
         {/* floating title card */}
         <Card className="animate-card-float-delayed w-fit rounded-full border-0 bg-white/60 px-8 py-4 shadow-xl ring-1 ring-white/50 backdrop-blur-xl">
-          <CardTitle className="bg-gradient-to-r from-rose-500 via-fuchsia-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
+          <h1 className="bg-gradient-to-r from-rose-500 via-fuchsia-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
             Contact me
-          </CardTitle>
+          </h1>
         </Card>
 
-        {/* floating form card */}
+        {/* floating details card */}
         <Card className="animate-card-float w-full rounded-3xl border-0 bg-white/55 p-2 shadow-2xl ring-1 ring-white/50 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="text-lg font-semibold text-foreground/90">
               Let&apos;s get in touch
             </CardTitle>
             <CardDescription>
-              Drop me a message and I&apos;ll get back to you.
+              Email is the fastest way to reach me. My CV is available in
+              English and Spanish.
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            {status === "success" ? (
-              <div className="flex flex-col items-center gap-2 py-10 text-center">
-                <p className="text-lg font-semibold text-foreground/90">
-                  Thanks for reaching out! 🌿
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Your message is on its way — I&apos;ll reply soon.
-                </p>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="flex flex-col gap-5"
+          <CardContent className="flex flex-col gap-6">
+            <ul className="flex flex-col gap-3">
+              <ContactRow icon={<Mail className="size-4" />} label="Email">
+                <a href={`mailto:${CONTACT.email}`} className={linkClass}>
+                  {CONTACT.email}
+                </a>
+              </ContactRow>
+              <ContactRow icon={<Phone className="size-4" />} label="Phone">
+                <a href={CONTACT.phoneHref} className={linkClass}>
+                  {CONTACT.phoneDisplay}
+                </a>
+              </ContactRow>
+              <ContactRow icon={<MapPin className="size-4" />} label="Location">
+                {CONTACT.location}
+              </ContactRow>
+              <ContactRow
+                icon={<ExternalLink className="size-4" />}
+                label="LinkedIn"
               >
-                {errorMessage && (
-                  <p
-                    role="alert"
-                    className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-                  >
-                    {errorMessage}
-                  </p>
-                )}
-
-                <div className="flex flex-col gap-5 sm:flex-row">
-                  <div className="flex-1 space-y-2">
-                    <Label htmlFor="firstName">First name</Label>
-                    <Input
-                      id="firstName"
-                      name="firstName"
-                      value={form.firstName}
-                      onChange={(changeEvent) => {
-                        const firstName = changeEvent.currentTarget.value;
-                        setForm((current) => ({
-                          ...current,
-                          firstName,
-                        }));
-                      }}
-                      placeholder="John"
-                      autoComplete="given-name"
-                      required
-                      className="bg-white/70"
-                    />
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    <Label htmlFor="lastName">Last name</Label>
-                    <Input
-                      id="lastName"
-                      name="lastName"
-                      value={form.lastName}
-                      onChange={(changeEvent) => {
-                        const lastName = changeEvent.currentTarget.value;
-                        setForm((current) => ({
-                          ...current,
-                          lastName,
-                        }));
-                      }}
-                      placeholder="Doe"
-                      autoComplete="family-name"
-                      required
-                      className="bg-white/70"
-                    />
-                  </div>
-                </div>
-                {fieldErrors.authorName && (
-                  <p role="alert" className="text-sm text-red-700">
-                    {fieldErrors.authorName}
-                  </p>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="contactEmail">Email</Label>
-                  <Input
-                    id="contactEmail"
-                    name="contactEmail"
-                    type="email"
-                    value={form.contactEmail}
-                    onChange={(changeEvent) => {
-                      const contactEmail = changeEvent.currentTarget.value;
-                      setForm((current) => ({
-                        ...current,
-                        contactEmail,
-                      }));
-                    }}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    required
-                    className="bg-white/70"
-                  />
-                  {fieldErrors.contactEmail && (
-                    <p role="alert" className="text-sm text-red-700">
-                      {fieldErrors.contactEmail}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message">Message</Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={form.message}
-                    onChange={(changeEvent) => {
-                      const message = changeEvent.currentTarget.value;
-                      setForm((current) => ({
-                        ...current,
-                        message,
-                      }));
-                    }}
-                    placeholder="Tell me about your project or just say hi…"
-                    required
-                    rows={5}
-                    className="resize-none bg-white/70"
-                  />
-                  {fieldErrors.message && (
-                    <p role="alert" className="text-sm text-red-700">
-                      {fieldErrors.message}
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={status === "submitting"}
-                  className="mt-1 w-full rounded-xl bg-gradient-to-r from-rose-500 via-fuchsia-500 to-violet-500 text-white transition-opacity hover:opacity-90"
+                <a
+                  href={CONTACT.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
                 >
-                  {status === "submitting" ? "Sending…" : "Send message"}
-                </Button>
-              </form>
-            )}
+                  linkedin.com/in/diego-raudales
+                </a>
+              </ContactRow>
+              <ContactRow
+                icon={<ExternalLink className="size-4" />}
+                label="GitHub"
+              >
+                <a
+                  href={CONTACT.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  github.com/draudalesmontes-code
+                </a>
+              </ContactRow>
+              <ContactRow
+                icon={<BadgeCheck className="size-4" />}
+                label="Work authorization"
+              >
+                {CONTACT.workAuthorization}
+              </ContactRow>
+            </ul>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {CVS.map((cv) => (
+                <a
+                  key={cv.href}
+                  href={cv.href}
+                  download
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 via-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                >
+                  <Download className="size-4" />
+                  {cv.label}
+                </a>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>

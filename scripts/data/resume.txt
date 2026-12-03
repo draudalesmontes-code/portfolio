@@ -1,29 +1,54 @@
 DIEGO RAUDALES
-Madison, WI | draudalesmontes@gmail.com | (608) 949-0899
+Software Engineer | Backend, Applied AI & Cloud
+Madrid, Spain | +34 610 587 386 | draudalesmontes@gmail.com
 linkedin.com/in/diego-raudales | github.com/draudalesmontes-code
+Spanish citizen with the right to work anywhere in the EU. No sponsorship
+required.
+
+================================================================
+SUMMARY
+================================================================
+Backend software engineer with production experience at Fever, building
+Python and Django services on PostgreSQL, Kubernetes and AWS. Hands-on
+with applied AI: RAG pipelines with LLM evaluation and MCP-connected
+agents on AWS Bedrock. Dual degree in Computer Engineering and Computer
+Science from the University of Wisconsin-Madison. Bilingual English and
+Spanish.
 
 ================================================================
 EDUCATION
 ================================================================
 University of Wisconsin-Madison                    Aug 2022 - May 2026
-B.S., Computer Engineering, Computer Science | Madison, WI
-GPA: 3.623 | Dean's Honor List
+B.S. Computer Engineering and B.S. Computer Science (dual degree)
+Madison, WI | GPA: 3.62/4.0 | Dean's Honor List
 
 ================================================================
 EXPERIENCE
 ================================================================
 
+Fever                                              Sep 2026 - Dec 2026
+Software Engineer (Graduate Program)
+- Shipped a production user search for the internal Django back office,
+  replacing exact-match lookups on a single EU table with paginated email
+  and phone pattern search across all regional databases and linked
+  social accounts (Google, Facebook, Naver).
+- Built the supporting user-account service endpoints (SQLAlchemy, Django
+  Ninja rate limiting), a parallel multi-region HTTP client, PostgreSQL
+  B-tree pattern indexes, and Kubernetes routing that keeps local-region
+  calls inside the AWS cluster across four environments.
+
 Espresso Americano                                 Jun 2025 - Aug 2025
-AWS Bedrock AgentCore Programmer
-- Prototyped an AWS Bedrock AgentCore backend, debugging and extending
-  three MCP tools for secure database access and integrating the memory,
-  identity, and gateway modules.
-- Wrote 30 Python unit/integration tests for MCP tools and automation
-  scripts; used Linux CLI and internal version control for
-  deployment/debugging.
+Software Engineer Intern (AWS Bedrock AgentCore)
+- Connected an existing AI agent to the company database through MCP
+  tools he integrated, cleaned and extended (three MCP tools for secure
+  database access), and deployed it on AWS Bedrock AgentCore, integrating
+  the memory, identity, and gateway modules.
+- Built its reliability layer: containerized the service, wrote a
+  30-test diagnostic suite (Python unit/integration tests for the MCP
+  tools and automation scripts) and set up CloudWatch monitoring.
 
 ITA at UW-Madison                                  Sep 2024 - May 2026
-Python Programming Instructor
+Python Programming Instructor (Part-time)
 - Taught Python to cohorts of 13+ high school students for 20 hours per
   week, covering data structures, algorithms, and code review, and
   introduced test-driven development principles to reinforce software
@@ -51,10 +76,13 @@ Frontend Web Developer
 PROJECTS
 ================================================================
 
-Full-Stack RAG Application - BluHorizon AI (2026)
-- Designed and built a full-stack AI querying system with Python FastAPI,
-  FAISS vector search, and a HyDE retrieval pipeline, with 45 automated
-  tests across the REST API, and migrated the data layer to PostgreSQL.
+BluHorizon AI - Full-Stack Agentic RAG Application (2026)
+Python, FastAPI, Flutter, PostgreSQL/pgvector, Claude
+- Solo-built an AI querying system with self-derived HyDE retrieval and
+  dynamic score-gap filtering, a tool-using Claude agent, JWT auth, an
+  LLM-as-judge evaluation harness and 45 automated API tests.
+- Started on FAISS vector search and migrated the data layer to
+  PostgreSQL with pgvector.
 
 Full-Stack Boggle Game - Software Engineering (2026)
 - Delivered a multiplayer game in a Scrum team of six with a Java Spring
@@ -69,12 +97,15 @@ Full-Stack Boggle Game - Software Engineering (2026)
   configured AWS certificates for HTTPS on a custom domain.
 
 QOI Image Codec - Capstone (2025)
-- Built a C++20 lossless QOI image codec; achieved a 10x encoding speedup
-  with OpenMP and 5.9 GB/s GPU decode throughput (vs. 4.2 GB/s on CPU),
-  benchmarked on a SLURM HPC cluster.
+C++20, OpenMP, CUDA, SLURM
+- Lossless codec built by a team of three. Diego owned the CPU
+  implementation and its 10x OpenMP speedup. The team reached 5.9 GB/s
+  GPU decode throughput (vs. 4.2 GB/s on CPU) on a SLURM HPC cluster.
+  NVIDIA GTC 2026 certified.
 
 Microcontroller Blackjack Game - Embedded Systems (2025)
-- Built a microcontroller-based Blackjack game in C/C++, mapping I2C,
+- Built a microcontroller-based Blackjack game on FreeRTOS (ARM
+  Cortex-M) in C/C++, mapping I2C,
   SPI, and GPIO peripherals for display, controls, and game-state logic.
 
 Superscalar RISC Pipelined Processor - Multi-Processor Design (2025)
@@ -101,13 +132,22 @@ LEGO Marketplace App - Mobile Systems (2025)
 ================================================================
 SKILLS
 ================================================================
-Languages:   Python, Java, JavaScript, TypeScript, C++, C, SQL,
-             HTML/CSS, SystemVerilog, Kotlin
-Frameworks:  React, Spring Boot, FastAPI, REST APIs, Kubernetes, Helm
-AI & Data:   Claude (Claude Code), ChatGPT Codex, AWS Bedrock, FAISS,
-             PostgreSQL, ETL pipelines, Docker, AWS
+Languages:   Python, Java, TypeScript, SQL, C++, C, Kotlin, JavaScript,
+             HTML/CSS, SystemVerilog
+Backend:     Django, Django Ninja, FastAPI, Spring Boot, SQLAlchemy,
+             REST APIs, PostgreSQL
+AI:          LLMs, AI agents, RAG, MCP, AWS Bedrock, pgvector, FAISS,
+             LLM evaluation, Claude (Claude Code), ChatGPT Codex
+Cloud/DevOps: AWS (EKS, Bedrock, CloudWatch, Athena), Kubernetes, Helm,
+             Docker, CI/CD (GitHub Actions), Linux, ETL pipelines
+Frontend:    React, Next.js, Flutter
 Systems:     CUDA, OpenMP, RISC-V, Assembly, HPC/SLURM, I2C, SPI, UART,
              GPIO, Altium, PCB
-Practices:   Agile/Scrum, CI/CD, Git, code review, automated testing,
-             Test-Driven Development, Linux CLI, Algorithms
+Practices:   Agile/Scrum, test-driven development, code review, Git,
+             automated testing, Algorithms
 Certification: NVIDIA CUDA Workshop Certificate, GTC 2026
+
+================================================================
+LANGUAGES
+================================================================
+Spanish (native), English (native/bilingual)
