@@ -1,7 +1,9 @@
 export interface Citation {
-    chunk_text: string
     source: string
-    distance: number
+    chunk_text: string
+    // pgvector distance (Python service) or BM25 score (Next.js route).
+    distance?: number
+    score?: number
 }
 
 export interface Message {

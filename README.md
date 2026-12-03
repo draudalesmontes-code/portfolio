@@ -6,14 +6,21 @@ applied AI/LLM work).
 
 ## What it does
 - **Project showcase** — each project with description, tech stack, links, write-up.
-- **"Ask Me Anything" AI bot** — a RAG chatbot grounded on Diego's resume & projects so visitors
-  can ask questions and get sourced answers. Works with **zero setup** via a free/cheap default
-  model; technical users can optionally **Bring-Your-Own-Key** for their own model. Retrieval
-  (embeddings + pgvector) is always ours. (Reuses the BluHorizon RAG pipeline.)
-- **AI mini-games** — play tic-tac-toe and Connect-4 against a computer opponent.
-  Stretch: chess.
-- **Accounts & feedback** — guest play (anonymous score tracking) with optional login for
-  persistent stats, plus a feedback form on the portfolio itself.
+- **"Ask Me Anything" AI bot**: a RAG chatbot grounded on Diego's resume & projects, so visitors
+  can ask questions and get sourced answers with **zero setup**.
+- **Mini-games**: play tic-tac-toe and Connect-4 against a minimax opponent, in the browser.
+- **Contact**: email, phone, links, and the CV in English and Spanish.
+
+## Two ways it runs
+
+| | Live site | Full architecture (local / Kubernetes) |
+|---|---|---|
+| Runs | Next.js only (e.g. Vercel free tier) | Docker Compose: Next.js + Spring Boot + FastAPI + Postgres/pgvector + Redis |
+| AI bot | `frontend/app/ai/chat/route.ts`: in-memory BM25 retrieval over `frontend/data/knowledge`, streamed by Groq | `services/ai-service`: embeddings + pgvector search, Redis sessions |
+| Games | Engines in `frontend/lib` (TypeScript port of the Java engines) | Spring Boot engines, sessions and stats in Postgres |
+| Accounts | None, no tracking | JWT auth, feedback, game stats |
+
+Why: see decision #15 in the [decisions log](docs/05-decisions.md).
 
 ## Planning docs (read in order)
 1. [Architecture](docs/01-architecture.md)
@@ -27,6 +34,20 @@ applied AI/LLM work).
 
 ## Production deployment
 
-For the low-cost single-VPS deployment with automatic HTTPS, persistent data,
-backups, and production environment setup, see
-[infra/vps/README.md](infra/vps/README.md).
+### Live site (free)
+
+Deploy the `frontend/` folder as a Next.js app (on Vercel: set **Root Directory** to `frontend`).
+Environment variables:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | yes | Free key from console.groq.com; used only on the server |
+| `GROQ_MODEL` | no | Defaults to `openai/gpt-oss-20b`; set it if Groq retires that model |
+
+When you change `services/ai-service/data/*.txt`, copy the files to `frontend/data/knowledge/`
+too (a test fails if the copies differ).
+
+### Full stack on a VPS
+
+For the single-VPS deployment of every service with automatic HTTPS, persistent data and backups,
+see [infra/vps/README.md](infra/vps/README.md).

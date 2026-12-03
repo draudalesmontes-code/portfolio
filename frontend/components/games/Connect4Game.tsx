@@ -1,21 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Connect4Board, {
-  type Connect4Cell,
-  type Connect4Piece,
-} from "@/components/games/Connect4Board";
-import { apiFetch } from "@/lib/api";
+import Connect4Board from "@/components/games/Connect4Board";
+import type { Difficulty } from "@/lib/games";
 import {
-  readApiErrorMessage,
-  type Difficulty,
-  type GameState,
-} from "@/lib/games";
-
-type Connect4GameState = GameState<
-  Connect4Cell[][],
-  Connect4Piece
->;
+  emptyBoard,
+  playComputerMove,
+  playHumanMove,
+  startGame as createGame,
+  type Connect4GameState,
+  type Connect4Piece,
+} from "@/lib/connect4";
+import { useLocalGame } from "@/hooks/useLocalGame";
 
 type Connect4GameProps = {
   difficulty: Difficulty;
@@ -23,25 +19,17 @@ type Connect4GameProps = {
   onBack?: () => void;
 };
 
-const ROWS = 6;
-const COLUMNS = 7;
-
-function emptyBoard(): Connect4Cell[][] {
-  return Array.from(
-    { length: ROWS },
-    () => Array<Connect4Cell>(COLUMNS).fill(null),
-  );
-}
+const EMPTY_BOARD = emptyBoard();
 
 function gameMessage(
   game: Connect4GameState | null,
-  isLoading: boolean,
+  isThinking: boolean,
 ): string {
-  if (isLoading) {
-    return game ? "Computer is thinking…" : "Starting game…";
-  }
   if (!game) {
     return "Choose your color, then start the game.";
+  }
+  if (isThinking) {
+    return "Computer is thinking…";
   }
   if (game.status === "HUMAN_WON") {
     return `You won as ${game.humanPiece}!`;
@@ -62,108 +50,34 @@ export default function Connect4Game({
 }: Connect4GameProps) {
   const [humanPiece, setHumanPiece] =
     useState<Connect4Piece>("RED");
-  const [game, setGame] =
-    useState<Connect4GameState | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { game, isThinking, begin, play, reset } =
+    useLocalGame<Connect4GameState>((state) => playComputerMove(state));
 
-  const board = game?.board ?? emptyBoard();
+  const board = game?.board ?? EMPTY_BOARD;
   const gameIsFinished =
     game !== null && game.status !== "IN_PROGRESS";
   const headingColor = compact ? "text-[#f4f1e9]" : "text-[#161514]";
   const mutedColor = compact ? "text-cyan-300" : "text-[#6a4a4f]";
   const promptColor = compact ? "text-[#f4f1e9]" : "text-[#161514]";
 
-  async function startGame() {
-    if (isLoading) {
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(
-        "/api/games/connect4/sessions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            difficulty,
-            humanPiece,
-          }),
-        },
-      );
-
-      if (!response.ok) {
-        setError(
-          await readApiErrorMessage(
-            response,
-            "Unable to start Connect 4.",
-          ),
-        );
-        return;
-      }
-
-      setGame((await response.json()) as Connect4GameState);
-    } catch {
-      setError("Unable to reach the game server. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+  function startGame() {
+    begin(createGame(difficulty, humanPiece));
   }
 
-  async function makeMove(column: number) {
+  function makeMove(column: number) {
     if (
       !game ||
-      isLoading ||
+      isThinking ||
       game.status !== "IN_PROGRESS" ||
       board[0]?.[column] !== null
     ) {
       return;
     }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(
-        `/api/games/connect4/sessions/${game.sessionId}/moves`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ move: column }),
-        },
-      );
-
-      if (!response.ok) {
-        setError(
-          await readApiErrorMessage(
-            response,
-            "Unable to play that move.",
-          ),
-        );
-        return;
-      }
-
-      setGame((await response.json()) as Connect4GameState);
-    } catch {
-      setError("Unable to reach the game server. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    play(playHumanMove(game, column));
   }
 
   function changeSettings() {
-    if (isLoading) {
-      return;
-    }
-    setGame(null);
-    setError(null);
+    reset();
   }
 
   return (
@@ -218,11 +132,11 @@ export default function Connect4Game({
           </div>
           <button
             type="button"
-            disabled={isLoading}
+            disabled={isThinking}
             onClick={startGame}
             className="rounded-full border-4 border-[#161514] bg-[#5ad469] px-5 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLoading ? "Starting…" : "Start game"}
+            Start game
           </button>
         </div>
       )}
@@ -231,22 +145,14 @@ export default function Connect4Game({
         aria-live="polite"
         className={`min-h-5 max-w-sm text-center font-arcade text-[9px] leading-5 ${mutedColor}`}
       >
-        {gameMessage(game, isLoading)}
+        {gameMessage(game, isThinking)}
       </p>
 
-      {error && (
-        <p
-          role="alert"
-          className="max-w-sm rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
 
       <Connect4Board
         board={board}
         compact={compact}
-        disabled={!game || isLoading || gameIsFinished}
+        disabled={!game || isThinking || gameIsFinished}
         onMove={makeMove}
       />
 
@@ -255,7 +161,7 @@ export default function Connect4Game({
           <>
             <button
               type="button"
-              disabled={isLoading}
+              disabled={isThinking}
               onClick={startGame}
               className="rounded-full border-4 border-[#161514] bg-[#ffd23f] px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -263,7 +169,7 @@ export default function Connect4Game({
             </button>
             <button
               type="button"
-              disabled={isLoading}
+              disabled={isThinking}
               onClick={changeSettings}
               className="rounded-full border-4 border-[#161514] bg-white px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -274,7 +180,7 @@ export default function Connect4Game({
         {onBack && (
           <button
             type="button"
-            disabled={isLoading}
+            disabled={isThinking}
             onClick={onBack}
             className="rounded-full border-4 border-[#161514] bg-cyan-300 px-4 py-2 font-arcade text-[9px] text-[#161514] shadow-[4px_4px_0_0_#161514] disabled:cursor-not-allowed disabled:opacity-60"
           >
