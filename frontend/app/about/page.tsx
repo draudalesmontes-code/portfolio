@@ -6,6 +6,15 @@ import SkillGroup from "@/components/skillGroup";
 // NOTE: job locations are best-guess placeholders — verify/replace as needed.
 const jobs: Job[] = [
   {
+    company: "Fever",
+    position: "Software Engineer (Graduate Program)",
+    date: "Sep 2026 – Dec 2026",
+    location: "Madrid, Spain",
+    image: "/fever.png",
+    description:
+      "Shipped a production user search for the internal Django back office, replacing exact-match lookups on a single EU table with paginated email and phone pattern search across all regional databases and linked social accounts (Google, Facebook, Naver). Built the supporting user-account service endpoints (SQLAlchemy, Django Ninja rate limiting), a parallel multi-region HTTP client, PostgreSQL B-tree pattern indexes, and Kubernetes routing that keeps local-region calls inside the AWS cluster across four environments.",
+  },
+  {
     company: "Espresso Americano",
     position: "AWS Bedrock AgentCore Programmer",
     date: "Jun 2025 – Aug 2025",

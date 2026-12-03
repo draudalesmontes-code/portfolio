@@ -168,22 +168,24 @@ TypeScript, Java/Spring Boot, Python, PostgreSQL, Docker, Kubernetes, AWS,
 and applied AI/LLM work. In other words, the portfolio is itself the
 proof of the resume.
 
-FEATURES (planned + in progress)
+FEATURES (live at diegoportfolio.dev)
 - Project showcase: each project with description, tech stack, links, and
   a write-up.
 - "Ask Me Anything" AI bot: a RAG chatbot grounded on my resume and
   projects so visitors can ask questions and get sourced answers.
-    * Works with zero setup via a free/cheap default model.
-    * Technical users can Bring-Your-Own-Key to use their own model.
-    * Retrieval is always handled server-side using embeddings with
-      pgvector (Postgres vector extension).
-    * Reuses the BluHorizon RAG pipeline, so it connects my projects
-      together.
-- AI mini-games: play against an LLM opponent.
-    * Phase 1: tic-tac-toe and Connect-4.
-    * Stretch goal: chess.
-- Accounts & feedback: guest play with anonymous score tracking, optional
-  login for persistent stats, and a feedback form on the site itself.
+    * On the live site it runs as a Next.js serverless route on Vercel:
+      BM25 keyword retrieval over the knowledge files, answers streamed
+      from an open model (GPT-OSS 20B) via Groq, with source citations.
+    * The full version in the repo (FastAPI ai-service) uses embeddings
+      with pgvector and Redis, and reuses the BluHorizon RAG pipeline.
+- AI mini-games: Tic-Tac-Toe and Connect 4 against a computer opponent.
+    * The opponent is classic game-playing AI, not an LLM: full minimax
+      for Tic-Tac-Toe and alpha-beta search for Connect 4, with Easy,
+      Medium and Hard difficulty levels.
+    * The games run entirely in the browser: no login, no account and no
+      tracking.
+- Contact page: email, phone, LinkedIn, GitHub, and the CV to download in
+  English and Spanish.
 
 ENGINEERING APPROACH
 The repo is organized around real planning documents, read in order:
@@ -198,7 +200,7 @@ WHY THIS PROJECT MATTERS
 - It is where a lot of my current TypeScript work lives (real, not
   hypothetical).
 - It ties backend, infrastructure (Docker/Kubernetes/AWS), database
-  (Postgres + pgvector), and applied AI (RAG, LLM opponents) into ONE
+  (Postgres + pgvector), and applied AI (RAG chatbot, game-playing AI) into ONE
   coherent system.
 - It demonstrates that I learn by building something real and ambitious,
   not by following tutorials.
